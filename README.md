@@ -55,7 +55,7 @@ Money is involved, so "the AI wrote it and it ran" is not good enough. These rul
 - [`templates/reconciliation-skill-template.md`](templates/reconciliation-skill-template.md) — the pattern for teaching an agent a reconciliation workflow: data sources, matching rules, checks, exception classes, gotcha log
 - [`templates/orchestrator-skill-template.md`](templates/orchestrator-skill-template.md) — the chief-of-staff pattern: skill registry, routing tree, source-of-truth map, registry-maintenance loop
 - [`templates/invoice-generation-skill-template.md`](templates/invoice-generation-skill-template.md) — the pattern for document-generation workflows: numbering, tax rules, validation before send
-- [`LESSONS.md`](LESSONS.md) — what broke, what I'd do differently, and honest limits of this approach
+- [`LESSONS.md`](LESSONS.md) — field notes: six specific incidents where the system broke, and the rules that came out of each
 
 ## How to start (the path I'd recommend)
 

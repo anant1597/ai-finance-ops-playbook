@@ -1,40 +1,47 @@
-# Lessons from six months of AI-operated finance ops
+# Field notes: what actually broke
 
-Honest notes — including what broke.
+Every rule in the templates exists because something went wrong. These are the incidents.
 
-## What worked better than expected
+## The wrong script version got picked
 
-**The skill file is the product, not the code.** The Python is replaceable; an AI can regenerate an engine in an afternoon. What can't be regenerated is the accumulated domain knowledge — every edge case, every partner quirk, every "this order is a test order, confirmed by the CFO on this date." Writing those into skill files as they're discovered is the single highest-leverage habit. Our main reconciliation skill is ~900 lines and almost all of it is earned knowledge.
+At one point three near-copies of the reconciliation engine existed: `engine.py`, `engine_new.py`, and a dated `.bak`. Despite the name, `engine_new.py` was the *older* one. An AI session picked it and ran a month's recon on stale logic. Nothing in the output looked wrong — the numbers were just quietly out of date.
 
-**Being non-technical is less of a handicap than expected — but only because verification doesn't require reading code.** I verify outcomes, not implementations: do the engines' numbers tie to each other, to bank statements, and to partner settlements? That's finance work, not engineering work, and it's exactly what a founder should be good at.
+**Rule that came out of it:** one canonical filename per engine, named in the skill file; backups always get dated suffixes (`engine.py.bak_20260704`), never adjectives.
 
-**Excel as the output format.** Tempting to build dashboards; wrong. Excel workbooks with exception queues are what accountants, auditors, and partner ops teams actually consume. Meet the ecosystem where it is.
+## A cancelled order stole an active order's payment
 
-**Natural-language operations compound.** The first recon took days of back-and-forth. The tenth month's run was one sentence. The cost structure of this approach is heavily front-loaded, which is exactly what you want.
+Our fuzzy matcher paired unidentified card debits to orders by user + amount. A cancelled order and an active order from the same user for the same amount existed in the same month — and the cancelled one claimed the payment token first, making the active order look unpaid. Caught by a cross-check between engines, not by anyone eyeballing the report.
 
-## What broke (and the fixes that became rules)
+**Rules that came out of it:** fuzzy tokens are consumed exactly once; active orders claim before cancelled ones; matching pools are filtered to the analysis month; every fuzzy rule must have a written constraint bounding its false-positive behavior.
 
-**Silent version drift.** At one point three near-copies of the same script existed (`_new`, `.bak`, and current) — and the `_new` one was actually the *older* one. An AI session picked the wrong file once. Fix: ruthless naming discipline, backups get dated suffixes, and the skill file names the one canonical script.
+## A month looked 4% under-reconciled because of broken CSV rows
 
-**The orchestrator rotted quietly.** New skills were created over two months without updating the routing registry, so the "chief of staff" didn't know they existed. Fix: skill-creation checklist ends with "update the registry" — the meta-skill maintains itself or it dies.
+Payment-gateway exports occasionally contain malformed lines. The parser skipped them silently (`on_bad_lines="skip"`), so hundreds of real transactions never entered the recon and showed up as apparent gaps.
 
-**Fuzzy matching false-positives.** Early matching logic let a cancelled order claim a payment token that belonged to an active order with the same user and amount. Caught by a cross-check, not by eyeballing. Fix: fuzzy tokens are consumed once, active orders claim first, and matching pools are period-filtered. General rule: every fuzzy rule needs a written constraint that bounds its false-positive behavior.
+**Rule:** after every file load, compare row count against expectation; large shortfall = check for bad lines before investigating "missing" transactions.
 
-**Malformed input files.** Payment-gateway CSVs occasionally contain broken rows; skipping them silently made a month look 4% under-reconciled. Fix: row-count sanity checks after every load, and the gotcha written into the skill.
+## The AI typed our legal name wrong on a document
 
-**AI recall of company facts.** An agent once typed our legal entity name slightly wrong ("Technology" vs "Technologies") on a document. Fix: all letterhead facts live in config blocks; agents never write them from memory.
+Our entity is "…Technologies Private Limited." An agent writing an invoice from memory produced "…Technology Private Limited." One letter, on a tax document.
 
-## Honest limits
+**Rule:** every letterhead fact — legal name, tax registration, address — lives in a config block the script reads. Agents never write company facts from recall. The skill file itself notes the exact spelling.
 
-- **This is leverage, not magic.** I spent real hours: explaining data, checking numbers against statements, classifying edge cases. The AI removed the coding barrier, not the thinking.
-- **You must be the domain expert.** The AI catches logic errors; it cannot catch a business rule you never told it. Every wrong number we've ever shipped traced back to a rule that lived in my head.
-- **Determinism is non-negotiable for money.** Anything where the AI "just answers" with a financial figure, rather than running code that produces it, eventually disappoints. We learned to make even one-off analyses run through scripts.
-- **Auditors will ask "who wrote this?"** Have an answer: the code is deterministic, version-controlled, and its outputs tie to bank statements. Provenance of authorship matters less than verifiability of output — but be ready for the conversation.
+## The orchestrator quietly went stale
 
-## If I started again today
+New skills were built over two months without updating the chief-of-staff's routing registry. The orchestrator confidently routed around skills it didn't know existed — no error, just silently worse behavior.
+
+**Rule:** skill creation isn't done until the registry entry is written and the orchestrator is re-saved. A system that maintains its own index, or it rots.
+
+## Gateway exports have a 90-day cap — and it produced phantom gaps
+
+Transactions newer than a file's export timestamp appeared as one-sided reconciliation gaps every single month, and early on we investigated them as real issues each time.
+
+**Rule:** the skill file now documents this pattern ("re-export closes them, no financial action needed") so it's classified in seconds instead of re-debugged. Generalization: any recurring false alarm gets written down once with its resolution.
+
+## If I started again
 
 1. Start with reconciliation, not reporting — recon has ground truth (the bank), so you find out immediately whether the system works
-2. Create the validation suite in month one, not month four
+2. Build the validation suite in month one, not month four
 3. Put everything in git from day one (we did this embarrassingly late)
 4. Write the orchestrator skill as soon as you have three skills
 5. Never let a debugging session end without appending what was learned to a skill file
