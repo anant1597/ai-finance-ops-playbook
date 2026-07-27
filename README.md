@@ -1,8 +1,8 @@
 # The AI Finance Ops Playbook
 
-**How a non-technical founder built an 8,600-line finance back-office by directing AI agents — and how you can too.**
+**How I built a finance back-office by directing AI agents — and how you can too.**
 
-I'm [Anant Jain](https://github.com/anant1597), cofounder of [Elixir](https://www.elixir.cards/), a health-focused credit card and wellness marketplace in India. I don't write code. But over six months, working with Claude, I built and now operate the automation that runs our entire finance function: transaction reconciliation, rewards accounting, GMV/revenue analytics, P&L, and GST invoicing.
+I'm [Anant Jain](https://github.com/anant1597), cofounder of [Elixir](https://www.elixir.cards/), a health-focused credit card and wellness marketplace in India. I don't write code. But over last six months, working with Claude, I built and now operate the automation that runs our entire finance function: transaction reconciliation, rewards accounting, GMV/revenue analytics, P&L, and GST invoicing.
 
 This repo is not that code (it's private — it encodes our partner economics). This repo is the **method**: the architecture, the skill templates, and the lessons, so you can build the same thing for your company.
 
@@ -30,7 +30,7 @@ Three layers, from bottom to top:
 └─────────────────────────────────────────────────┘
 ```
 
-**Engines** are ordinary Python scripts (pandas + openpyxl) that AI wrote under my direction. Each reads raw exports (bank statements, payment-gateway files, partner order dumps), matches records across sources, and writes an Excel workbook with summary sheets and exception queues. Engines are deterministic — the same inputs always produce the same numbers.
+**Engines** are ordinary Python scripts that AI wrote under my direction. Each reads raw exports (bank statements, payment-gateway files, partner order dumps), matches records across sources, and writes an Excel workbook with summary sheets and exception queues. Engines are deterministic — the same inputs always produce the same numbers.
 
 **Skills** are the key idea. A skill is a markdown file that teaches the AI everything a new finance hire would need to know about one workflow: which files live where, what every column means, the business rules, the edge cases discovered so far, and the mistakes to never repeat. With a good skill, I operate the whole workflow in natural language: *"new month's data arrived, run the recon"* — and the agent knows exactly what to do.
 
@@ -63,7 +63,7 @@ Start with your most painful *monthly* workflow — for us it was reconciling ca
 
 ## Stack
 
-Claude (Cowork / Claude Code) + Agent Skills · Python (pandas, openpyxl) · inputs are ordinary exports (CSV/XLSX) from banks, payment gateways, and partners · outputs are Excel workbooks anyone can open.
+Claude (Cowork / Claude Code) + Agent Skills · Python · inputs are ordinary exports (CSV/XLSX) from banks, payment gateways, and partners · outputs are Excel workbooks anyone can open.
 
 ---
 
