@@ -24,19 +24,13 @@ Payment-gateway exports occasionally contain malformed lines. The parser skipped
 
 Our entity is "…Technologies Private Limited." An agent writing an invoice from memory produced "…Technology Private Limited." One letter, on a tax document.
 
-**Rule:** every letterhead fact — legal name, tax registration, address — lives in a config block the script reads. Agents never write company facts from recall. The skill file itself notes the exact spelling.
+**Rule:** every letterhead fact — legal name, tax registration, address — lives in a config block the script reads. Agents never write company facts from recall. The skill file itself notes the exact details.
 
 ## The orchestrator quietly went stale
 
 New skills were built over two months without updating the chief-of-staff's routing registry. The orchestrator confidently routed around skills it didn't know existed — no error, just silently worse behavior.
 
 **Rule:** skill creation isn't done until the registry entry is written and the orchestrator is re-saved. A system that maintains its own index, or it rots.
-
-## Gateway exports have a 90-day cap — and it produced phantom gaps
-
-Transactions newer than a file's export timestamp appeared as one-sided reconciliation gaps every single month, and early on we investigated them as real issues each time.
-
-**Rule:** the skill file now documents this pattern ("re-export closes them, no financial action needed") so it's classified in seconds instead of re-debugged. Generalization: any recurring false alarm gets written down once with its resolution.
 
 ## If I started again
 
